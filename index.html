@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173f35">
+<meta name="description" content="A private little home for your books and reading journey.">
+<title>My Home Library</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--green:#173f35;--green2:#245b4c;--cream:#f6f2e9;--paper:#fffdf8;--ink:#25332e;--muted:#75817a;--gold:#d6a64b;--line:#e8e2d6;--red:#a94438}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--green);color:white;padding:24px 18px 22px;border-radius:0 0 24px 24px}
+.top{max-width:850px;margin:auto}.eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#d9e5dc}
+h1{font-family:Georgia,serif;font-size:30px;font-weight:600;margin:5px 0}.subtitle{color:#d9e5dc;font-size:14px}
+main{max-width:850px;margin:0 auto;padding:18px 15px 42px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:-2px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:13px 10px;text-align:center}
+.stat strong{display:block;font: bold 24px Georgia;color:var(--green)}.stat span{font-size:12px;color:var(--muted)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}
+button,.button{border:0;border-radius:12px;padding:11px 15px;background:var(--green);color:white;font-weight:650;font-size:14px;cursor:pointer}
+button.secondary{background:#e6ece6;color:var(--green)}button.danger{background:#f7e7e3;color:var(--red)}
+.searchrow{display:flex;gap:9px;margin:12px 0}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:white;color:var(--ink);font:inherit;min-width:0}
+.searchrow input{flex:1}
+.filters{display:flex;gap:8px;overflow:auto;padding:3px 0 13px}
+.filters button{white-space:nowrap;background:#e7e4da;color:#45544c;padding:9px 13px}
+.filters button.active{background:var(--green);color:white}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:8px 0}
+h2{font:600 21px Georgia;margin:0;color:var(--green)}
+.count{font-size:12px;color:var(--muted)}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.book{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;gap:12px;min-height:145px}
+.cover{width:58px;min-width:58px;height:88px;border-radius:5px 9px 9px 5px;background:linear-gradient(135deg,#d6a64b,#9d6b2f);box-shadow:3px 3px 0 #d9d0bd;display:flex;align-items:center;justify-content:center;color:white;font:22px Georgia}
+.bookinfo{min-width:0;flex:1}.booktitle{font:600 17px Georgia;overflow-wrap:anywhere}.author{font-size:13px;color:var(--muted);margin:3px 0 8px}
+.tag{display:inline-block;border-radius:20px;padding:4px 8px;background:#e8eee8;color:var(--green);font-size:11px;font-weight:650}
+.booknotes{font-size:12px;color:#66736b;margin-top:7px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bookbuttons{display:flex;gap:6px;margin-top:9px}.bookbuttons button{font-size:11px;padding:6px 9px}
+.empty{padding:32px 15px;text-align:center;background:var(--paper);border:1px dashed #cfc8b9;border-radius:16px;color:var(--muted)}
+dialog{border:0;border-radius:18px;padding:0;width:min(92vw,480px);max-height:90vh;box-shadow:0 20px 70px #10251d55}
+dialog::backdrop{background:#10251d88}.modal{padding:20px;background:var(--paper)}.modal h2{margin-bottom:14px}
+form{display:grid;gap:10px}.field label{display:block;font-size:12px;color:var(--muted);font-weight:650;margin:0 0 4px}
+.formactions{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:22px 8px}
+@media(min-width:600px){header{padding:30px 24px 28px}h1{font-size:36px}main{padding:22px 22px 45px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="eyebrow">A quiet place for every story</div><h1>My Home Library</h1><div class="subtitle">Keep your books close. Keep your reading journey growing.</div></div></header>
+<main>
+<section class="stats" aria-label="Library statistics">
+ <div class="stat"><strong id="total">0</strong><span>Total books</span></div>
+ <div class="stat"><strong id="reading">0</strong><span>Reading now</span></div>
+ <div class="stat"><strong id="finished">0</strong><span>Finished</span></div>
+</section>
+<div class="actions"><button id="addBtn">＋ Add a book</button><button class="secondary" id="exportBtn">Export library</button><button class="secondary" id="importBtn">Import backup</button><input id="importFile" type="file" accept="application/json" hidden></div>
+<div class="searchrow"><input id="search" type="search" placeholder="Search title, author or genre…" aria-label="Search books"></div>
+<div class="filters" id="filters">
+ <button class="active" data-filter="All">All books</button><button data-filter="Want to Read">Want to Read</button><button data-filter="Reading">Reading</button><button data-filter="Finished">Finished</button>
+</div>
+<div class="sectionhead"><h2>Your bookshelf</h2><span class="count" id="count">0 books</span></div>
+<div class="books" id="books"></div>
+<footer>Your library is stored on this device. Export a backup to keep a copy safe.</footer>
+</main>
+<dialog id="bookDialog"><div class="modal">
+<h2 id="dialogTitle">Add a book</h2>
+<form id="bookForm">
+<input type="hidden" id="bookId">
+<div class="field"><label for="title">Book title *</label><input id="title" required maxlength="120" placeholder="Enter book title"></div>
+<div class="field"><label for="author">Author</label><input id="author" maxlength="100" placeholder="Author name"></div>
+<div class="field"><label for="genre">Genre</label><input id="genre" maxlength="60" placeholder="e.g. Fiction, History"></div>
+<div class="field"><label for="status">Reading status</label><select id="status"><option>Want to Read</option><option>Reading</option><option>Finished</option></select></div>
+<div class="field"><label for="notes">My notes</label><textarea id="notes" rows="3" maxlength="1200" placeholder="Your thoughts, quotes to revisit, or reminders…"></textarea></div>
+<div class="formactions"><button type="button" class="secondary" id="cancelBtn">Cancel</button><button type="submit">Save book</button></div>
+</form></div></dialog>
+<script>
+const KEY='myHomeLibraryBooks_v1';
+let books=[];
+try{books=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(books))books=[]}catch(e){books=[]}
+let filter='All';
+const $=id=>document.getElementById(id);
+const save=()=>localStorage.setItem(KEY,JSON.stringify(books));
+const safe=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function render(){
+ $('total').textContent=books.length;
+ $('reading').textContent=books.filter(b=>b.status==='Reading').length;
+ $('finished').textContent=books.filter(b=>b.status==='Finished').length;
+ const q=$('search').value.trim().toLowerCase();
+ const shown=books.filter(b=>(filter==='All'||b.status===filter)&&[b.title,b.author,b.genre].join(' ').toLowerCase().includes(q));
+ $('count').textContent=`${shown.length} ${shown.length===1?'book':'books'}`;
+ $('books').innerHTML=shown.length?shown.map(b=>`<article class="book"><div class="cover" aria-hidden="true">📖</div><div class="bookinfo"><div class="booktitle">${safe(b.title)}</div><div class="author">${safe(b.author||'Unknown author')}${b.genre?' · '+safe(b.genre):''}</div><span class="tag">${safe(b.status)}</span>${b.notes?`<div class="booknotes">${safe(b.notes)}</div>`:''}<div class="bookbuttons"><button class="secondary" data-edit="${b.id}">Edit</button><button class="danger" data-delete="${b.id}">Delete</button></div></div></article>`).join(''):'<div class="empty">📚<br><strong>Your shelf is waiting.</strong><br>Add your first book or change your search.</div>';
+}
+function openBook(b){
+ $('bookForm').reset();$('bookId').value=b?.id||'';$('dialogTitle').textContent=b?'Edit book':'Add a book';
+ $('title').value=b?.title||'';$('author').value=b?.author||'';$('genre').value=b?.genre||'';$('status').value=b?.status||'Want to Read';$('notes').value=b?.notes||'';
+ $('bookDialog').showModal();$('title').focus();
+}
+$('addBtn').onclick=()=>openBook(null);
+$('cancelBtn').onclick=()=>$('bookDialog').close();
+$('bookForm').onsubmit=e=>{e.preventDefault();const id=$('bookId').value||String(Date.now())+Math.random().toString(16).slice(2);const item={id,title:$('title').value.trim(),author:$('author').value.trim(),genre:$('genre').value.trim(),status:$('status').value,notes:$('notes').value.trim()};const i=books.findIndex(b=>b.id===id);if(i>=0)books[i]=item;else books.unshift(item);save();render();$('bookDialog').close();};
+$('books').onclick=e=>{const edit=e.target.dataset.edit,del=e.target.dataset.delete;if(edit){const b=books.find(x=>x.id===edit);if(b)openBook(b)}if(del){const b=books.find(x=>x.id===del);if(b&&confirm(`Delete "${b.title}" from your library?`)){books=books.filter(x=>x.id!==del);save();render()}}};
+$('search').oninput=render;
+$('filters').onclick=e=>{if(e.target.dataset.filter){filter=e.target.dataset.filter;document.querySelectorAll('#filters button').forEach(b=>b.classList.toggle('active',b===e.target));render()}};
+$('exportBtn').onclick=()=>{const blob=new Blob([JSON.stringify({app:'My Home Library',version:1,books},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-home-library-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());const incoming=Array.isArray(data)?data:data.books;if(!Array.isArray(incoming))throw Error();if(confirm(`Import ${incoming.length} books? This replaces the current library.`)){books=incoming.filter(b=>b&&b.title).map(b=>({...b,id:String(b.id||Date.now()+Math.random())}));save();render();alert('Library imported.')}}catch(err){alert('That backup file could not be read.')}e.target.value=''};
+if('serviceWorker' in navigator && location.protocol!=='file:'){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+render();
+</script>
+</body></html>
